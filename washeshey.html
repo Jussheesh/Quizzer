@@ -1,0 +1,792 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>CSIT227 Finals Quizzer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column that behaves like an answer sheet. Round bubbles, graphite ink, a single pencil-yellow accent. */
+:root {
+  --bg: #ECEEF0;
+  --surface: #FFFFFF;
+  --surface-2: #F4F5F7;
+  --ink: #1A1E23;
+  --ink-2: #4B5560;
+  --line: #D2D7DD;
+  --pencil: #F4B71F;
+  --on-pencil: #1A1E23;
+  --good: #17744A;
+  --good-bg: #E2F2E9;
+  --bad: #B2312A;
+  --bad-bg: #FAE5E3;
+  --unsure-bg: #FFF1C9;
+  --on-fill: #FFFFFF;
+  --focus: #2457D6;
+  --font-display: 'Archivo', 'Arial Narrow', Arial, sans-serif;
+  --font-body: 'IBM Plex Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151A; --surface: #1B1F25; --surface-2: #232830; --ink: #E9ECEF; --ink-2: #A3ADB8;
+    --line: #333A44; --pencil: #F4C23A; --on-pencil: #15181C; --good: #5CD392; --good-bg: #163529;
+    --bad: #FF8F86; --bad-bg: #3B1E1C; --unsure-bg: #4A3D15; --on-fill: #0E1712; --focus: #8EAAFF;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151A; --surface: #1B1F25; --surface-2: #232830; --ink: #E9ECEF; --ink-2: #A3ADB8;
+  --line: #333A44; --pencil: #F4C23A; --on-pencil: #15181C; --good: #5CD392; --good-bg: #163529;
+  --bad: #FF8F86; --bad-bg: #3B1E1C; --unsure-bg: #4A3D15; --on-fill: #0E1712; --focus: #8EAAFF;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 16px; line-height: 1.55;
+}
+.wrap {
+  max-width: 880px; margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 72px;
+}
+button, textarea, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+.top-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: .5rem; flex-wrap: wrap; }
+.eyebrow { font: 500 .74rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin: 0; }
+h1 { font: 800 clamp(2rem, 6vw, 2.9rem)/1.02 var(--font-display); letter-spacing: -.01em; margin: 0 0 .6rem; text-wrap: balance; }
+.lede { margin: 0 0 1.25rem; color: var(--ink-2); max-width: 64ch; }
+
+.tests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px; }
+.test-btn { text-align: left; background: transparent; border: 1px solid var(--line); border-radius: 12px; padding: .7rem .8rem .8rem; min-width: 0; }
+.test-btn:hover { border-color: var(--ink-2); }
+.test-btn .k { display: block; font: 500 .7rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+.test-btn .n { display: block; font: 700 1rem/1.2 var(--font-display); margin-top: .15rem; text-wrap: balance; }
+.test-btn .c { display: block; font: 400 .74rem var(--font-mono); color: var(--ink-2); margin-top: .35rem; }
+.test-btn[aria-selected="true"] { background: var(--surface); border-color: var(--ink); box-shadow: inset 0 -5px 0 var(--pencil); }
+
+.buckets { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: .5rem; }
+.bucket-btn { display: inline-flex; align-items: center; gap: .5rem; border: 1px solid var(--line); background: transparent; border-radius: 999px; padding: .4rem .9rem; font-weight: 600; font-size: .92rem; }
+.bucket-btn:hover { border-color: var(--ink-2); }
+.bucket-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.dot { width: .7rem; height: .7rem; border-radius: 50%; border: 2px solid currentColor; display: inline-block; }
+.dot.solid { background: currentColor; }
+.bucket-hint { font-size: .86rem; color: var(--ink-2); margin: 0 0 1rem; max-width: 70ch; }
+
+.paper { font: 400 .8rem/1.5 var(--font-mono); color: var(--ink-2); background: var(--surface-2); border: 1px dashed var(--line); border-radius: 10px; padding: .7rem .9rem; margin: 0 0 1rem; }
+.paper b { color: var(--ink); font-weight: 500; }
+
+.bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem; margin-bottom: .7rem; }
+.bar .pos { font: 500 .82rem var(--font-mono); color: var(--ink-2); }
+.bar .score { font: 500 .82rem var(--font-mono); }
+.tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.topic-select { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: .35rem .55rem; font-size: .85rem; }
+.topic-select:hover { border-color: var(--ink-2); }
+.ghost { background: transparent; border: 1px solid var(--line); border-radius: 8px; padding: .35rem .7rem; font-size: .85rem; }
+.ghost:hover { border-color: var(--ink-2); }
+.primary { background: var(--ink); color: var(--bg); border: 1px solid var(--ink); border-radius: 8px; padding: .55rem 1.1rem; font-weight: 600; }
+.primary[disabled], .ghost[disabled] { opacity: .45; cursor: not-allowed; }
+
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.2rem; }
+.tags { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-bottom: .7rem; }
+.chip { background: var(--pencil); color: var(--on-pencil); font: 500 .78rem var(--font-mono); border-radius: 6px; padding: .1rem .5rem; }
+.dir { font-size: .82rem; color: var(--ink-2); margin: 0; }
+.qtext { font-size: 1.12rem; line-height: 1.5; margin: 0 0 1rem; text-wrap: pretty; max-width: 68ch; }
+mark.unsure { background: var(--unsure-bg); color: inherit; border-bottom: 1px dotted var(--ink-2); padding: 0 .1em; border-radius: 2px; }
+
+.opts { display: grid; gap: 8px; }
+.opts.many { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
+.opt { display: flex; align-items: center; gap: .7rem; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: .55rem .75rem; min-width: 0; }
+.opt:hover { border-color: var(--ink-2); }
+.opt.locked { cursor: default; }
+.otx { min-width: 0; overflow-wrap: anywhere; }
+.bub { flex: none; display: inline-grid; place-items: center; min-width: 2.1rem; height: 2.1rem; padding: 0 .4rem; border: 1.5px solid var(--ink-2); border-radius: 999px; font: 500 .85rem var(--font-mono); }
+.bub.sq { border-radius: 7px; }
+.opt.on { border-color: var(--ink); }
+.opt.on .bub { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.opt.key { border-color: var(--good); background: var(--good-bg); }
+.opt.key .bub { background: var(--good); border-color: var(--good); color: var(--on-fill); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-bg); }
+.opt.wrong .bub { background: var(--bad); border-color: var(--bad); color: var(--on-fill); }
+
+.fb { margin-top: 1rem; border-radius: 10px; padding: .7rem .9rem; font-size: .95rem; }
+.fb.ok { background: var(--good-bg); border: 1px solid var(--good); }
+.fb.no { background: var(--bad-bg); border: 1px solid var(--bad); }
+.fb p { margin: .25rem 0 0; color: var(--ink-2); font-size: .9rem; }
+.fb strong { font-weight: 600; }
+
+.nav-row { display: flex; justify-content: space-between; gap: 8px; margin-top: 1rem; flex-wrap: wrap; }
+.grid { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 1.2rem; }
+.cell { width: 2.05rem; height: 2.05rem; padding: 0; border-radius: 50%; border: 1.5px solid var(--line); background: transparent; font: 500 .72rem var(--font-mono); color: var(--ink-2); }
+.cell.ok { background: var(--good); border-color: var(--good); color: var(--on-fill); }
+.cell.bad { background: var(--bad); border-color: var(--bad); color: var(--on-fill); }
+.cell.cur { box-shadow: 0 0 0 3px var(--pencil); color: var(--ink); }
+.cell.ok.cur, .cell.bad.cur { color: var(--on-fill); }
+
+.sum h2 { font: 800 2.4rem/1 var(--font-display); margin: 0 0 .3rem; }
+.sum .big { font: 500 .9rem var(--font-mono); color: var(--ink-2); margin: 0 0 1rem; }
+.miss { margin: 0 0 1rem; padding: 0; list-style: none; display: grid; gap: 6px; }
+.miss li { font-size: .92rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+.miss b { font: 500 .8rem var(--font-mono); background: var(--pencil); color: var(--on-pencil); border-radius: 5px; padding: .05rem .4rem; margin-right: .4rem; }
+
+.essay, .code-parts { display: grid; gap: 14px; }
+.essay textarea, .codebox textarea { width: 100%; min-height: 9rem; resize: vertical; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: .75rem .85rem; line-height: 1.5; }
+.codebox textarea { font: 400 .84rem/1.5 var(--font-mono); min-height: 14rem; white-space: pre; overflow: auto; }
+.count { font: 500 .78rem var(--font-mono); color: var(--ink-2); margin: .4rem 0 0; }
+.count.met { color: var(--good); }
+details.ref { margin-top: .8rem; border: 1px solid var(--line); border-radius: 10px; padding: .55rem .85rem; background: var(--surface); }
+details.ref summary { cursor: pointer; font-weight: 600; font-size: .92rem; }
+details.ref ul { margin: .6rem 0 .2rem; padding-left: 1.1rem; display: grid; gap: .3rem; font-size: .92rem; }
+.pill { font: 500 .72rem var(--font-mono); text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+pre.code { margin: .7rem 0 0; background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: .8rem; overflow-x: auto; font: 400 .8rem/1.5 var(--font-mono); max-width: 100%; }
+.spec p { margin: 0 0 .85rem; max-width: 70ch; }
+.spec p code { font: 400 .88em var(--font-mono); background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: .05rem .3rem; }
+.codebox { display: grid; gap: .5rem; margin-top: 1rem; }
+.codebox label { font: 600 .9rem var(--font-display); }
+.uml { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px; margin: .7rem 0; }
+.cls { border: 1.5px solid var(--ink); border-radius: 4px; background: var(--surface); font: 400 .76rem/1.45 var(--font-mono); min-width: 0; overflow-wrap: anywhere; }
+.cls h4 { margin: 0; padding: .3rem .5rem; border-bottom: 1.5px solid var(--ink); text-align: center; font: 600 .82rem var(--font-mono); }
+.cls h4 i { display: block; font-weight: 400; font-size: .7rem; }
+.cls div { padding: .3rem .5rem; border-bottom: 1px solid var(--line); }
+.cls div:last-child { border-bottom: 0; }
+.rels { font-size: .88rem; margin: .4rem 0 0; padding-left: 1.1rem; }
+.foot { margin-top: 2rem; font-size: .82rem; color: var(--ink-2); }
+@media (max-width: 560px) {
+  .tests { gap: 6px; }
+  .test-btn { padding: .55rem .55rem .65rem; }
+  .test-btn .n { font-size: .88rem; }
+  .test-btn .c { font-size: .66rem; }
+  .card { padding: 1rem; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+
+<div class="wrap">
+  <div class="top-row">
+    <p class="eyebrow">CSIT227 · Object-Oriented Programming 1 · Final Exam Practice</p>
+    <button class="ghost" id="theme-toggle" type="button" aria-label="Toggle color theme">Theme</button>
+  </div>
+  <h1>Finals Quizzer</h1>
+  <p class="lede">Practice Multiple Choice, Essay, and Coding &amp; Class Diagram questions. High-confidence items sit under Sure; items or wording you may want to double-check sit under Not sure.</p>
+
+  <div class="tests" role="tablist" aria-label="Tests" id="tests"></div>
+  <div class="buckets" id="buckets"></div>
+  <p class="bucket-hint" id="bucket-hint"></p>
+  <main id="panel" aria-live="polite"></main>
+  <p class="foot">Highlighted text marks wording to double-check against your notes. Progress is saved locally in this browser.</p>
+</div>
+
+<script type="text/plain" id="ref-animal">abstract class Animal {
+    protected final String name;   // protected and non-changeable
+    private boolean asleep;        // private status flag
+
+    // Awake by default
+    public Animal(String name) {
+        this(name, false);
+    }
+
+    // Specify the asleep status
+    public Animal(String name, boolean asleep) {
+        this.name = name;
+        this.asleep = asleep;
+    }
+
+    public void sleep() { asleep = true; }
+
+    public void wake() { asleep = false; }
+
+    public boolean isAsleep() { return asleep; }
+
+    // Each animal supplies its own sound
+    protected abstract String getSound();
+
+    public void makeSound() {
+        if (asleep) {
+            System.out.println(name + " is asleep");
+        } else {
+            System.out.println(name + ": " + getSound());
+        }
+    }
+}
+</script>
+<script type="text/plain" id="ref-rest">interface Walkable {
+    void walk(int distance) throws Exception;
+}
+
+interface Swimmable {
+    void swim(int speed) throws Exception;
+}
+
+interface Flyable {
+    void fly(int altitude) throws Exception;
+}
+
+class Dog extends Animal implements Walkable {
+    public Dog(String name) { super(name); }
+
+    @Override
+    protected String getSound() { return "Woof"; }
+
+    @Override
+    public void walk(int distance) {
+        String way = distance >= 0 ? "forward" : "backward";
+        System.out.println(name + " walks " + Math.abs(distance)
+                + " meters " + way + " using its four legs.");
+    }
+}
+
+class Fish extends Animal implements Swimmable {
+    public Fish(String name) { super(name); }
+
+    @Override
+    protected String getSound() { return "Blub"; }
+
+    @Override
+    public void swim(int speed) throws Exception {
+        if (speed <= 0) {
+            throw new Exception("Fish " + name + " needs a positive swimming speed.");
+        }
+        System.out.println(name + " swims at " + speed + " km/h.");
+    }
+}
+
+class Bird extends Animal implements Walkable, Flyable {
+    public Bird(String name) { super(name); }
+
+    @Override
+    protected String getSound() { return "Tweet"; }
+
+    @Override
+    public void walk(int distance) {
+        String way = distance >= 0 ? "forward" : "backward";
+        System.out.println(name + " walks " + Math.abs(distance)
+                + " meters " + way + " using its two legs.");
+    }
+
+    @Override
+    public void fly(int altitude) throws Exception {
+        if (altitude <= 0) {
+            throw new Exception("Bird " + name + " needs a positive altitude.");
+        }
+        System.out.println(name + " flies at an altitude of " + altitude + " meters.");
+    }
+}
+
+class Chicken extends Bird {
+    public Chicken(String name) { super(name); }
+
+    @Override
+    protected String getSound() { return "Cluck"; }
+
+    @Override
+    public void fly(int altitude) throws Exception {
+        if (altitude > 5) {
+            throw new Exception("Chicken " + name + " cannot fly beyond 5 meters.");
+        }
+        super.fly(altitude);
+    }
+}
+
+// Factory: the client picks the animal type and its name
+class AnimalFactory {
+    public static Animal create(String type, String name) throws Exception {
+        switch (type.toLowerCase()) {
+            case "dog":     return new Dog(name);
+            case "fish":    return new Fish(name);
+            case "bird":    return new Bird(name);
+            case "chicken": return new Chicken(name);
+            default: throw new Exception("Unknown animal type: " + type);
+        }
+    }
+}
+
+class Main {
+    public static void main(String[] args) {
+        String[][] orders = { {"dog", "Rex"}, {"fish", "Nemo"},
+                              {"chicken", "Clucky"}, {"cat", "Tom"} };
+        for (String[] o : orders) {
+            try {
+                Animal a = AnimalFactory.create(o[0], o[1]);
+                a.makeSound();
+                if (a instanceof Walkable) ((Walkable) a).walk(-3);
+                if (a instanceof Swimmable) ((Swimmable) a).swim(4);
+                if (a instanceof Flyable) ((Flyable) a).fly(8);
+            } catch (Exception e) {
+                System.out.println("Error: " + e.getMessage());
+            }
+        }
+    }
+}
+</script>
+
+<script id="data">
+const GROUPS = {
+  oop: { dir: "For the following items, use the choices that best describe the statement:",
+    ch: [["a","Encapsulation"],["b","Inheritance"],["c","Polymorphism"],["d","Abstraction"]] },
+  oop2: { dir: "For the following items, identify which OOP principle is being applied best?",
+    ch: [["a","Encapsulation"],["b","Inheritance"],["c","Polymorphism"],["d","Abstraction"]] },
+  exc: { dir: "For the following items, choose from the combination of choices:",
+    ch: [["a","ArithmeticException"],["b","ClassCastException"],["c","NumberFormatException"],["d","OutOfMemoryError"],["e","NullPointerException"],
+         ["ab","InputMismatchException"],["ac","Throwable"],["ad","IOException"],["ae","StringIndexOutOfBoundsException"],["bc","FileNotFoundException"],
+         ["bd","RuntimeException"],["be","ArrayIndexOutOfBoundsException"],["cd","Exception"],["ce","StackOverflowError"],["de","Error"]] },
+  abs: { dir: "For the following items, use the choices and choose all that apply:", multi: true,
+    ch: [["a","Non-abstract Class"],["b","Abstract Class"],["c","Interfaces"]] },
+  uml: { dir: "For the following items, use the choices:",
+    ch: [["a","Aggregation"],["b","Association"],["c","Generalization"],["d","Composition"]] },
+  pat: { dir: "For the following items, choose from the combination of choices:",
+    ch: [["a","Bridge"],["b","Decorator"],["c","Builder"],["d","Factory"],["e","Adapter"],["ab","Prototype"],["ac","Facade"],["ad","Singleton"],
+         ["ae","Proxy"],["bc","Flyweight"],["bd","Composite"],["be","Abstract Factory"]] }
+};
+
+// [item number, group, statement, answer letters, explanation (optional), flags (optional): "guess"]
+const MC = {
+  sure: [
+    [1,"oop",`This helps reduce complexity by allowing the programmer to focus on interactions at a high level rather than low-level implementation details.`,["d"]],
+    [2,"oop",`This allows you to create a new class based on an existing class, acquiring its fields and methods.`,["b"]],
+    [3,"oop",`This promotes code reuse and helps establish hierarchical relationships between classes.`,["b"]],
+    [4,"oop",`This allows programmers to define interfaces or abstract classes with unimplemented methods.`,["d"]],
+    [5,"oop",`This ensures that internal class details are not exposed and can only be accessed or modified through methods.`,["a"]],
+    [6,"oop",`This enables multiple classes to implement the same interface in different ways.`,["c"]],
+    [7,"oop",`This allows objects of different classes to respond differently to the same method call.`,["c"]],
+    [8,"oop",`This is applied when access modifiers like private, protected, and public are used to restrict access to class members.`,["a"]],
+    [9,"oop",`A class hides its internal data and allows access only through public methods.`,["a"]],
+    [10,"oop",`This is best illustrated when a parent class defines a method, and a subclass overrides it with a different implementation.`,["c"]],
+    [11,"oop",`This is being applied when a child class extends the functionality of a parent class.`,["b"]],
+    [12,"oop",`This hides complexity by showing only essential features of an object.`,["d"]],
+    [13,"oop",`This principle is violated if fields in a class are made public and directly modified from outside.`,["a"]],
+    [14,"oop",`This describes the mechanism where a subclass object can be treated as an object of its superclass.`,["c"]],
+    [15,"oop",`This involves defining class behaviors that are meant to be shared by multiple subclasses.`,["b"],"Debatable: an abstract class also defines behavior for subclasses, so Abstraction can be argued."],
+    [16,"oop",`This allows objects to take on many forms, typically through method overriding or interface implementation.`,["c"]],
+    [17,"oop",`This enables a subclass to reuse and extend the functionality of a superclass.`,["b"]],
+    [19,"oop",`This encourages modular programming by separating interface from implementation.`,["d"]],
+    [20,"oop2",`A class Car has private fields speed and fuel, and provides public getter and setter methods to access and modify them.`,["a"]],
+    [21,"oop2",`You have a base class Shape with a non-implemented method getArea(), and subclasses Circle, Rectangle, and Triangle and all the subclasses will be sure to override that method with their own implementations.`,["c"],"Debatable: a non-implemented method hints at Abstraction, while each subclass overriding it demonstrates Polymorphism."],
+    [22,"oop2",`You're designing a payment system with different classes like CreditCardPayment, PayPalPayment, and BankTransferPayment, each implementing a pay() method defined in a common interface.`,["c"]],
+    [23,"oop2",`You have an interface Drawable that is implemented by Circle, Square, and Line, and each implements the draw() method differently.`,["c"]],
+    [24,"oop2",`A class ElectricCar reuses fields and methods from its superclass Car, but also adds new features like batteryCapacity.`,["b"]],
+    [25,"oop2",`You're working with a third-party API that provides abstract classes and interfaces, requiring you to only implement required methods without knowing their full implementation.`,["d"]],
+    [26,"oop2",`You override the toString() method in multiple classes to give each object a meaningful string representation.`,["c"]],
+    [27,"oop2",`You restrict direct access to a student's grade in a class and instead expose a method updateGrade() that includes validation.`,["a"]],
+    [28,"oop2",`You define a class Dog that extends an Animal class and inherits its properties and methods.`,["b"]],
+    [29,"oop2",`A method in a class processes bank transactions but hides the logic of how fees are calculated or logged, showing only the processTransaction() method to other classes.`,["d"]],
+    [30,"oop2",`In a library system, you define a Book class where its title, author, and ISBN fields are marked as private, and are only accessible via methods like getTitle() and setTitle().`,["a"]],
+    [31,"oop2",`You use interfaces like Readable or Writable to let unrelated classes implement common behavior without sharing common ancestors.`,["c"],"Debatable: interfaces also define contracts, so Abstraction can be argued."],
+    [32,"oop2",`You're building an abstract class Employee that includes an abstract method calculateSalary(), which must be implemented by subclasses like Manager and Engineer.`,["d"]],
+    [33,"exc",`Raised when accessing a character at an invalid string index.`,["ae"]],
+    [34,"exc",`Happens when the call stack exceeds its limit, usually due to infinite or very deep recursion.`,["ce"]],
+    [35,"exc",`Occurs when the Java Virtual Machine cannot allocate enough heap memory for new objects.`,["d"]],
+    [36,"exc",`Raised when an input or output operation fails, such as reading from or writing to a file.`,["ad"]],
+    [37,"exc",`This is the parent class of all logical or programming errors, which are optionally handled or declared.`,["bd"]],
+    [38,"exc",`Occurs when performing illegal mathematical operations such as division by zero.`,["a"]],
+    [39,"exc",`This class and its subclasses denote serious problems, which are not typically handled in code.`,["de"]],
+    [40,"exc",`Occurs when invalid data is provided to a Scanner (e.g., entering text where a numeric value is expected).`,["ab"]],
+    [41,"exc",`Thrown when converting a non-numeric string to a number fails.`,["c"]],
+    [42,"exc",`Happens when accessing a primitive array element with an illegal index.`,["be"]],
+    [43,"exc",`The parent class of all of the choices.`,["ac"]],
+    [44,"exc",`Occurs when attempting to access a file that does not exist or cannot be opened.`,["bc"]],
+    [45,"exc",`Happens when an object is cast to a type that it does not belong to.`,["b"]],
+    [46,"exc",`Occurs when attempting to access a method or field through a null object reference.`,["e"]],
+    [47,"abs",`Can be instantiated`,["a"],"Only a non-abstract class can be instantiated."],
+    [48,"abs",`A class can inherit multiple of these`,["c"],"A class extends one class but can implement many interfaces."],
+    [49,"abs",`Can have abstract methods`,["b","c"],"Abstract classes and interfaces both declare methods without a body."],
+    [50,"abs",`This can have its own modifiable fields`,["a","b"],"Interface fields are constants (public static final), so they cannot be modified."],
+    [51,"abs",`Can have constructors`,["a","b"],"Interfaces have no constructors."],
+    [59,"uml",`Components cannot exist without their aggregate.`,["d"]],
+    [60,"uml",`Uses an empty rhombus.`,["a"]],
+    [61,"uml",`A strong type of association.`,["d"]],
+    [62,"uml",`Relationship of house and chair.`,["a"],"A chair can exist without the house, so this is aggregation."],
+    [63,"uml",`Relationship between a house and a lot of land.`,["b"],"Debatable: Association fits two independent entities that are related without ownership.","guess"],
+    [64,"uml",`Relationship of house and mansion.`,["c"],"A mansion is a kind of house, which is generalization."],
+    [65,"uml",`Relationship between a house and a person.`,["b"]],
+    [66,"pat",`Separates the construction of a complex object from its representation so the same process can create different forms.`,["c"]],
+    [67,"pat",`Provides a surrogate or placeholder to control access to another object.`,["ae"]],
+    [68,"pat",`Ensures a class has only one instance and provides a global access point to it.`,["ad"]]
+  ],
+  notsure: [
+    [18,"oop",`This involves exposing only the relevant {{details}} of an object while hiding unnecessary implementation details.`,["d"],"","guess"],
+    [69,"pat",`{{Dynamically adds responsibilities to objects without modifying their source code.}}`,["b"],"","guess"],
+    [70,"pat",`{{Defines an interface for creating an object, but lets subclasses decide which class to instantiate.}}`,["d"],"","guess"],
+    [71,"pat",`{{Creates new objects by copying an existing object rather than instantiating directly.}}`,["ab"],"","guess"],
+    [72,"pat",`{{Converts the interface of a class into another interface a client expects, allowing incompatible classes to work together.}}`,["e"],"","guess"],
+    [73,"pat",`{{Minimizes memory usage by sharing common parts of objects instead of storing many similar objects separately.}}`,["bc"],"","guess"],
+    [74,"pat",`{{Provides a simplified interface to a complex subsystem.}}`,["ac"],"","guess"],
+    [75,"pat",`{{Separates an abstraction from its implementation so that both can vary independently.}}`,["a"],"","guess"],
+    [76,"pat",`{{Composes objects into tree structures to represent part-whole hierarchies and treats individual and composite objects uniformly.}}`,["bd"],"","guess"],
+    [77,"pat",`{{Provides an interface for creating families of related or dependent objects without specifying their concrete classes.}}`,["be"],"","guess"]
+  ]
+};
+
+const ESSAY_HEAD = `**Part B – Essay.** Answer four of the five questions (or all five for extra practice). Each essay answer must be at least 15 words.`;
+const ESSAY = [
+  { n: 1, q: `Choose one Creational Design Pattern and provide one practical use-case scenario on why we should use it. Do it again also for one Structural Design Pattern.`,
+    pts: [`Creational patterns control how objects are created: Singleton (one shared logger or database connection), Factory Method (create a Dog or Bird from a type string), Builder (assemble an object with many optional parts), Prototype (clone an existing object).`,
+          `Structural patterns control how objects are composed: Adapter (wrap a legacy payment API), Decorator (add toppings to a drink), Facade (one simple call over a subsystem), Proxy (lazy-load a large image), Composite (folders containing files).`,
+          `Name the pattern, state the problem it solves in your scenario, and say what would go wrong without it.`] },
+  { n: 2, q: `We do not generally like Exceptions getting thrown because they terminate our program unsuccessfully, hence we catch them in a try-catch block. However, why do we explicitly throw exceptions ourselves as programmers?`,
+    pts: [`To signal that a method cannot continue with invalid input or an illegal state, for example a negative age or a withdrawal larger than the balance.`,
+          `To fail fast instead of returning a wrong value that spreads bugs further on.`,
+          `To let the caller decide how to recover, since the method often lacks the context to handle the problem itself.`,
+          `To express business rules with custom exceptions that carry a clear message.`] },
+  { n: 3, q: `Differentiate an error and an exception, including their capability to be caught in a try-catch block.`,
+    pts: [`Both extend Throwable.`,
+          `Error is for serious JVM or system problems such as OutOfMemoryError and StackOverflowError. The application normally cannot recover, so it is not meant to be handled.`,
+          `Exception is for conditions a program can anticipate and recover from, such as IOException or NumberFormatException.`,
+          `Both can technically be caught, but catching an Error is discouraged while catching an Exception is expected.`] },
+  { n: 4, q: `Why do we use the finally clause where we can just put the codes we need to run after the entire try-catch block?`,
+    pts: [`finally runs whether or not an exception is thrown or caught.`,
+          `Code placed after the try-catch is skipped when the try or catch block returns, or when an uncaught or rethrown exception leaves the method.`,
+          `It is the reliable place for cleanup such as closing files, connections and scanners.`] },
+  { n: 5, q: `Differentiate checked and unchecked exceptions in Java and cite some exceptions that fall into each category.`,
+    pts: [`Checked: the compiler forces you to catch them or declare them with throws. They extend Exception but not RuntimeException. Examples: IOException, FileNotFoundException, SQLException.`,
+          `Unchecked: no catch or declaration is required. They extend RuntimeException (Errors are unchecked too). Examples: NullPointerException, ArithmeticException, ArrayIndexOutOfBoundsException, ClassCastException, NumberFormatException.`] }
+];
+
+const CODE_HEAD = `**Part C – Coding and Class Diagram.** Code the following implementation [25 pts] and design its corresponding class diagram [20 pts].`;
+const CODE_SURE = [
+  `Design an animal behavior system where various types of animals can exhibit different abilities, such as walking, swimming, or flying. Some animals have multiple abilities, and their actions may require parameters such as speed or duration. The system should handle unsupported actions or invalid parameters using exceptions.`,
+  `The **Animal** class has a protected and non-changeable field \`name\` to store the animal's name and a private field \`asleep\` to indicate whether the animal is asleep. Include a constructor to initialize \`name\` (awake by default) and another constructor to specify the \`asleep\` status. Add a \`sleep()\` method that puts the animal to sleep, a \`wake()\` method to make the animal awake, and a \`makeSound()\` method that prints the sound of the animal prepended by its name if awake, or \`"[name] is asleep"\` otherwise.`
+];
+const CODE_NOTSURE = [
+  `Define the following animal actions: **Walkable:** Include a method \`walk(int distance)\` where distance {{(in meters) is an integer}}. If positive, it walks forward; if negative, backward. **Swimmable:** Include a method \`swim({{int speed}})\` {{where speed is in km/h}}. If the parameter is not positive, throw an Exception. **Flyable:** Include a method \`fly({{int altitude}})\` {{where altitude is in meters}}. If the parameter is not positive, throw an Exception.`,
+  `Implement the following animals: **Dog** is an animal that can walk and speaks {{"Woof"}}. When walking, it outputs {{"[name] walks [n] meters"}} using its four legs. **Fish** is an animal that can swim and speaks {{"Blub"}}. When swimming, it outputs {{"[name] swims [n] km/h"}}. **Bird** is an animal that can walk and fly and speaks {{"Tweet"}}. When walking, it outputs {{"[name] walks [n] meters"}} using its two legs, and when flying, it outputs {{"[name] flies at an altitude of [n] meters"}}. **Chicken** is a bird that {{speaks "Cluck"}}. {{However,}} it has a limitation in flying as it cannot fly beyond 5 meters; if exceeded, throw an Exception {{with}} the animal type and its name. {{Use the}} **Factory** pattern so the client chooses the animal type and its name.`
+];
+</script>
+
+<script>
+(function () {
+  var STORE_KEY = 'csit227-finals-v3';
+  var THEME_KEY = 'csit227-theme';
+  var S = { v: 3, runs: {}, essay: {}, code: {} };
+  try {
+    var raw = localStorage.getItem(STORE_KEY);
+    if (raw) {
+      var p = JSON.parse(raw);
+      if (p && p.v === 3) S = p;
+    } else {
+      var prev = localStorage.getItem('csit227-finals-v2') || localStorage.getItem('csit227-finals-v1');
+      if (prev) {
+        var pp = JSON.parse(prev);
+        if (pp && (pp.v === 2 || pp.v === 1)) {
+          S.essay = pp.essay || {};
+          S.code = pp.code || {};
+        }
+      }
+    }
+  } catch (e) {}
+  function save() { try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) {} }
+
+  function isDark() {
+    var t = document.documentElement.getAttribute('data-theme');
+    if (t === 'dark') return true;
+    if (t === 'light') return false;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function applyTheme(t) {
+    if (t === 'dark' || t === 'light') document.documentElement.setAttribute('data-theme', t);
+    else document.documentElement.removeAttribute('data-theme');
+    var btn = document.getElementById('theme-toggle');
+    if (btn) btn.textContent = isDark() ? 'Light mode' : 'Dark mode';
+  }
+  try { applyTheme(localStorage.getItem(THEME_KEY)); } catch (e) { applyTheme(null); }
+
+  var view = { test: 't1', bucket: 'sure', filter: 'all', arm: false, armTimer: null };
+  function clearArm() {
+    view.arm = false;
+    if (view.armTimer) { clearTimeout(view.armTimer); view.armTimer = null; }
+  }
+  function armReset() {
+    clearArm();
+    view.arm = true;
+    view.armTimer = setTimeout(function () {
+      if (view.arm) { view.arm = false; view.armTimer = null; render(); }
+    }, 3000);
+    render();
+  }
+
+  var QS = {};
+  ['sure', 'notsure'].forEach(function (b) {
+    QS[b] = MC[b].map(function (r) { return { n: r[0], g: r[1], t: r[2], a: r[3], why: r[4] || '', guess: r[5] === 'guess' }; });
+  });
+
+  var FILTERS = [
+    { id: 'all', label: 'All Topics', groups: null },
+    { id: 'oop', label: 'OOP Principles', groups: ['oop', 'oop2'] },
+    { id: 'exc', label: 'Exceptions', groups: ['exc'] },
+    { id: 'abs', label: 'Classes & Interfaces', groups: ['abs'] },
+    { id: 'uml', label: 'UML', groups: ['uml'] },
+    { id: 'pat', label: 'Design Patterns', groups: ['pat'] }
+  ];
+  function getFilteredList(bucket, filterId) {
+    var list = QS[bucket];
+    var f = FILTERS.filter(function (x) { return x.id === filterId; })[0];
+    if (!f || !f.groups) return list;
+    return list.filter(function (q) { return f.groups.indexOf(q.g) > -1; });
+  }
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function rich(s) {
+    return esc(s)
+      .replace(/\{\{([\s\S]+?)\}\}/g, '<mark class="unsure" title="Uncertain wording — double-check">$1</mark>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function words(v) { v = v.trim(); return v ? v.split(/\s+/).length : 0; }
+
+  function newRun(ids) { return { order: shuffle(ids.slice()), pos: 0, ans: {}, draft: {}, summary: false }; }
+  function getRun(bucket, filterId) {
+    var list = getFilteredList(bucket, filterId);
+    if (!list.length) {
+      view.filter = 'all';
+      filterId = 'all';
+      list = QS[bucket];
+    }
+    var key = 't1-' + bucket + '-' + filterId;
+    if (!S.runs[key] || !S.runs[key].order.length || S.runs[key].order.some(function (n) { return !list.some(function (q) { return q.n === n; }); })) {
+      S.runs[key] = newRun(list.map(function (q) { return q.n; }));
+    }
+    return S.runs[key];
+  }
+
+  var TESTS = [
+    { id: 't1', k: 'Test 1', n: 'Multiple Choice', c: function () { return QS.sure.length + ' sure · ' + QS.notsure.length + ' not sure'; } },
+    { id: 't2', k: 'Test 2', n: 'Essay', c: function () { return ESSAY.length + ' sure · 0 not sure'; } },
+    { id: 't3', k: 'Test 3', n: 'Coding and Class Diagram', c: function () { return 'part 1 sure · part 2 not sure'; } }
+  ];
+  var HINTS = {
+    sure: 'High-confidence questions and specifications.',
+    notsure: 'Items or wording marked as uncertain — double-check against your course notes.'
+  };
+
+  function renderChrome() {
+    document.getElementById('tests').innerHTML = TESTS.map(function (t) {
+      return '<button class="test-btn" role="tab" aria-selected="' + (view.test === t.id) + '" data-test="' + t.id + '">' +
+        '<span class="k">' + t.k + '</span><span class="n">' + t.n + '</span><span class="c">' + t.c() + '</span></button>';
+    }).join('');
+    document.getElementById('buckets').innerHTML =
+      '<button class="bucket-btn" data-bucket="sure" aria-pressed="' + (view.bucket === 'sure') + '"><span class="dot solid"></span>Sure</button>' +
+      '<button class="bucket-btn" data-bucket="notsure" aria-pressed="' + (view.bucket === 'notsure') + '"><span class="dot"></span>Not sure</button>';
+    document.getElementById('bucket-hint').textContent = HINTS[view.bucket];
+  }
+
+  /* ---------- Test 1 ---------- */
+  function mcHTML() {
+    var bucket = view.bucket;
+    var run = getRun(bucket, view.filter);
+    var list = getFilteredList(bucket, view.filter);
+    var by = {}; list.forEach(function (q) { by[q.n] = q; });
+    var total = run.order.length;
+    var right = run.order.filter(function (n) { return run.ans[n] && run.ans[n].ok; }).length;
+    var done = run.order.filter(function (n) { return run.ans[n]; }).length;
+    var head = '<p class="paper"><b>Part A – Multiple Choice.</b> Choose the option that best answers each question.</p>';
+    var topicOpts = FILTERS.map(function (f) {
+      var cnt = getFilteredList(bucket, f.id).length;
+      if (!cnt) return '';
+      return '<option value="' + f.id + '"' + (view.filter === f.id ? ' selected' : '') + '>' + esc(f.label) + ' (' + cnt + ')</option>';
+    }).join('');
+    var filterSelect = '<select class="topic-select" id="topic-filter" aria-label="Filter by topic">' + topicOpts + '</select>';
+
+    if (run.summary) {
+      var missed = run.order.filter(function (n) { return run.ans[n] && !run.ans[n].ok; });
+      var skipped = run.order.filter(function (n) { return !run.ans[n]; });
+      return head + '<section class="card sum"><h2>' + right + ' / ' + total + '</h2><p class="big">' + Math.round(100 * right / total) + '% correct · ' + missed.length + ' missed · ' + skipped.length + ' unanswered</p>' +
+        (missed.length ? '<ul class="miss">' + missed.map(function (n) {
+          var q = by[n], g = GROUPS[q.g];
+          var key = q.a.map(function (l) { return l + ' ' + g.ch.filter(function (c) { return c[0] === l; })[0][1]; }).join(' + ');
+          return '<li><b>Item ' + n + '</b>' + rich(q.t) + '<br><span class="pill">Key</span> ' + esc(key) + (q.why ? '<br><span class="dir">' + esc(q.why) + '</span>' : '') + '</li>';
+        }).join('') + '</ul>' : '<p>No misses in this set.</p>') +
+        '<div class="tools">' +
+        (missed.length || skipped.length ? '<button class="primary" data-act="retry">Retry ' + (missed.length + skipped.length) + ' ' + ((missed.length + skipped.length) === 1 ? 'item' : 'items') + '</button>' : '') +
+        '<button class="ghost" data-act="review">Back to questions</button>' +
+        '<button class="ghost" data-act="reshuffle">' + (view.arm ? 'Tap again to reset' : 'Reshuffle and restart') + '</button></div></section>';
+    }
+
+    var n = run.order[run.pos], q = by[n], a = run.ans[n], g = GROUPS[q.g];
+    var picks = a ? a.pick : (run.draft[n] || []);
+    var opts = g.ch.map(function (c) {
+      var l = c[0], isKey = q.a.indexOf(l) > -1, picked = picks.indexOf(l) > -1, cls = 'opt';
+      if (a) { cls += ' locked'; if (isKey) cls += ' key'; else if (picked) cls += ' wrong'; }
+      else if (picked) cls += ' on';
+      return '<button class="' + cls + '" data-act="pick" data-l="' + l + '" aria-pressed="' + picked + '"><span class="bub' + (g.multi ? ' sq' : '') + '">' + l + '</span><span class="otx">' + esc(c[1]) + '</span></button>';
+    }).join('');
+    var fb = '';
+    if (a) {
+      var keyTxt = q.a.map(function (l) { return '<strong>' + l + '</strong> ' + esc(g.ch.filter(function (c) { return c[0] === l; })[0][1]); }).join(' + ');
+      fb = '<div class="fb ' + (a.ok ? 'ok' : 'no') + '" role="status">' + (a.ok ? '<strong>Correct.</strong> ' + keyTxt : '<strong>Not quite.</strong> Answer: ' + keyTxt) +
+        (q.why ? '<p>' + esc(q.why) + '</p>' : '') +
+        (q.guess && !q.why ? '<p>Uncertain key — double-check against your notes.</p>' : '') + '</div>';
+    }
+    var needCheck = g.multi && !a;
+    var cells = run.order.map(function (id, i) {
+      var r = run.ans[id], cls = 'cell' + (r ? (r.ok ? ' ok' : ' bad') : '') + (i === run.pos ? ' cur' : '');
+      return '<button class="' + cls + '" data-act="jump" data-i="' + i + '" title="Item ' + id + '" aria-label="Question ' + (i + 1) + ', item ' + id + '">' + (i + 1) + '</button>';
+    }).join('');
+    var last = run.pos === total - 1;
+    return head +
+      '<div class="bar"><span class="pos">Question ' + (run.pos + 1) + ' of ' + total + '</span><span class="score">' + right + ' right · ' + (done - right) + ' missed</span>' +
+      '<div class="tools">' + filterSelect + '<button class="ghost" data-act="finish">See score</button><button class="ghost" data-act="reshuffle">' + (view.arm ? 'Tap again to reset' : 'Reshuffle') + '</button></div></div>' +
+      '<section class="card"><div class="tags"><span class="chip">Item ' + n + '</span><p class="dir">' + esc(g.dir) + '</p></div>' +
+      '<p class="qtext">' + rich(q.t) + '</p><div class="opts' + (g.ch.length > 6 ? ' many' : '') + '">' + opts + '</div>' + fb +
+      '<div class="nav-row"><button class="ghost" data-act="prev"' + (run.pos === 0 ? ' disabled' : '') + '>Previous</button>' +
+      (needCheck ? '<button class="primary" data-act="check"' + ((run.draft[n] || []).length ? '' : ' disabled') + '>Check answer</button>'
+        : '<button class="primary" data-act="' + (last ? 'finish' : 'next') + '">' + (last ? 'See score' : 'Next') + '</button>') + '</div></section>' +
+      '<div class="grid" aria-label="Question navigator">' + cells + '</div>';
+  }
+
+  function mcAct(act, el) {
+    var run = getRun(view.bucket, view.filter), by = {};
+    getFilteredList(view.bucket, view.filter).forEach(function (q) { by[q.n] = q; });
+    var n = run.order[run.pos], q = by[n];
+    if (act === 'pick') {
+      if (run.ans[n]) return;
+      var l = el.getAttribute('data-l');
+      if (GROUPS[q.g].multi) {
+        var d = run.draft[n] || []; var i = d.indexOf(l);
+        if (i > -1) d.splice(i, 1); else d.push(l);
+        run.draft[n] = d;
+      } else {
+        run.ans[n] = { pick: [l], ok: q.a.length === 1 && q.a[0] === l };
+      }
+    } else if (act === 'check') {
+      var dd = (run.draft[n] || []).slice();
+      var ok = dd.length === q.a.length && dd.every(function (x) { return q.a.indexOf(x) > -1; });
+      run.ans[n] = { pick: dd, ok: ok };
+    } else if (act === 'next') { run.pos = Math.min(run.pos + 1, run.order.length - 1); }
+    else if (act === 'prev') { run.pos = Math.max(run.pos - 1, 0); }
+    else if (act === 'jump') { run.pos = parseInt(el.getAttribute('data-i'), 10); run.summary = false; }
+    else if (act === 'finish') { run.summary = true; }
+    else if (act === 'review') { run.summary = false; run.pos = 0; }
+    else if (act === 'retry') {
+      var ids = run.order.filter(function (id) { return !run.ans[id] || !run.ans[id].ok; });
+      S.runs['t1-' + view.bucket + '-' + view.filter] = newRun(ids);
+    } else if (act === 'reshuffle') {
+      if (!view.arm) { armReset(); return; }
+      clearArm();
+      S.runs['t1-' + view.bucket + '-' + view.filter] = newRun(getFilteredList(view.bucket, view.filter).map(function (x) { return x.n; }));
+    }
+    save(); render();
+  }
+
+  /* ---------- Test 2 ---------- */
+  function essayHTML() {
+    if (view.bucket === 'notsure') return '<section class="card"><p class="qtext">No items in Test 2 are under Not sure. Switch to Sure to practice all five essay questions.</p></section>';
+    if (!S.essayOrder || S.essayOrder.length !== ESSAY.length) S.essayOrder = shuffle(ESSAY.map(function (e) { return e.n; }));
+    var by = {}; ESSAY.forEach(function (e) { by[e.n] = e; });
+    var met = ESSAY.filter(function (e) { return words(S.essay[e.n] || '') >= 15; }).length;
+    return '<p class="paper">' + rich(ESSAY_HEAD) + '</p>' +
+      '<div class="bar"><span class="pos"><span id="essay-met">' + met + '</span> of 5 meet the 15-word minimum</span><div class="tools"><button class="ghost" data-act="eshuffle">' + (view.arm ? 'Tap again to reshuffle' : 'Reshuffle') + '</button></div></div>' +
+      '<div class="essay">' + S.essayOrder.map(function (n) {
+        var e = by[n], v = S.essay[n] || '', w = words(v);
+        return '<section class="card"><div class="tags"><span class="chip">Essay ' + n + '</span></div><p class="qtext">' + rich(e.q) + '</p>' +
+          '<label class="pill" for="essay-' + n + '">Your answer</label>' +
+          '<textarea id="essay-' + n + '" data-essay="' + n + '" placeholder="Write at least 15 words, then compare with the sample key points.">' + esc(v) + '</textarea>' +
+          '<p class="count' + (w >= 15 ? ' met' : '') + '" id="count-' + n + '">' + w + ' / 15 words</p>' +
+          '<details class="ref"><summary>Sample key points</summary><ul>' + e.pts.map(function (p) { return '<li>' + esc(p) + '</li>'; }).join('') + '</ul></details></section>';
+      }).join('') + '</div>';
+  }
+
+  /* ---------- Test 3 ---------- */
+  function codeHTML() {
+    var sure = view.bucket === 'sure';
+    var head = '<p class="paper">' + rich(CODE_HEAD) + '</p>';
+    var box = function (id, label, ph) {
+      return '<div class="codebox"><label for="' + id + '">' + label + '</label><textarea id="' + id + '" data-code="' + id + '" spellcheck="false" placeholder="' + ph + '">' + esc(S.code[id] || '') + '</textarea></div>';
+    };
+    if (sure) {
+      return head + '<section class="card spec"><div class="tags"><span class="chip">Part 1 of 2</span><p class="dir">Overview and the Animal class</p></div>' +
+        CODE_SURE.map(function (p) { return '<p>' + rich(p) + '</p>'; }).join('') +
+        box('code-animal', 'Your Animal class', 'abstract class Animal { ... }') +
+        '<details class="ref"><summary>Reference Animal class</summary><p class="count">Note: The exact print format for makeSound() may vary as long as the name is prepended.</p><pre class="code" data-ref="ref-animal"></pre></details></section>';
+    }
+    return head + '<section class="card spec"><div class="tags"><span class="chip">Part 2 of 2</span><p class="dir">Actions, subclasses, factory &amp; diagram</p></div>' +
+      CODE_NOTSURE.map(function (p) { return '<p>' + rich(p) + '</p>'; }).join('') +
+      box('code-rest', 'Your interfaces, animals and factory', 'interface Walkable { ... }') +
+      box('code-uml', 'Your class diagram notes', 'Animal (abstract): # name, - asleep ...') +
+      '<details class="ref"><summary>Reference implementation (interfaces, subclasses, factory &amp; Main)</summary><p class="count">Note: Distance of 0 counts as forward, and exception message wording may vary.</p><pre class="code" data-ref="ref-rest"></pre></details>' +
+      '<details class="ref"><summary>Reference class diagram</summary>' + umlHTML() + '</details></section>';
+  }
+  function cls(name, tag, attrs, ops) {
+    return '<div class="cls"><h4>' + (tag ? '<i>' + tag + '</i>' : '') + name + '</h4>' +
+      (attrs ? '<div>' + attrs.map(esc).join('<br>') + '</div>' : '') + '<div>' + ops.map(esc).join('<br>') + '</div></div>';
+  }
+  function umlHTML() {
+    return '<div class="uml">' +
+      cls('Animal', '«abstract»', ['# name: String {readOnly}', '- asleep: boolean'], ['+ Animal(name)', '+ Animal(name, asleep)', '+ sleep()', '+ wake()', '+ makeSound()', '# getSound(): String']) +
+      cls('Walkable', '«interface»', null, ['+ walk(distance: int)']) +
+      cls('Swimmable', '«interface»', null, ['+ swim(speed: int)']) +
+      cls('Flyable', '«interface»', null, ['+ fly(altitude: int)']) +
+      cls('Dog', '', null, ['+ walk(int)', '# getSound()']) +
+      cls('Fish', '', null, ['+ swim(int)', '# getSound()']) +
+      cls('Bird', '', null, ['+ walk(int)', '+ fly(int)', '# getSound()']) +
+      cls('Chicken', '', null, ['+ fly(int)', '# getSound()']) +
+      cls('AnimalFactory', '', null, ['+ create(type, name): Animal']) + '</div>' +
+      '<ul class="rels"><li>Dog, Fish and Bird extend Animal (generalization).</li><li>Dog and Bird implement Walkable. Fish implements Swimmable. Bird implements Flyable.</li><li>Chicken extends Bird.</li><li>AnimalFactory depends on Animal and creates Dog, Fish, Bird and Chicken.</li></ul>';
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    renderChrome();
+    var panel = document.getElementById('panel');
+    if (view.test === 't1') panel.innerHTML = mcHTML();
+    else if (view.test === 't2') panel.innerHTML = essayHTML();
+    else panel.innerHTML = codeHTML();
+    panel.querySelectorAll('[data-ref]').forEach(function (el) {
+      el.textContent = document.getElementById(el.getAttribute('data-ref')).textContent.trim();
+    });
+  }
+
+  document.getElementById('theme-toggle').addEventListener('click', function () {
+    var next = isDark() ? 'light' : 'dark';
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    applyTheme(next);
+  });
+
+  document.addEventListener('click', function (e) {
+    var t = e.target.closest('[data-test],[data-bucket],[data-act]');
+    if (!t) return;
+    if (t.hasAttribute('data-test')) { view.test = t.getAttribute('data-test'); clearArm(); render(); return; }
+    if (t.hasAttribute('data-bucket')) { view.bucket = t.getAttribute('data-bucket'); clearArm(); render(); return; }
+    var act = t.getAttribute('data-act');
+    if (act === 'eshuffle') {
+      if (!view.arm) { armReset(); return; }
+      clearArm(); S.essayOrder = shuffle(ESSAY.map(function (x) { return x.n; })); save(); render(); return;
+    }
+    if (view.test === 't1') mcAct(act, t);
+  });
+
+  document.addEventListener('change', function (e) {
+    if (e.target && e.target.id === 'topic-filter') {
+      view.filter = e.target.value;
+      clearArm();
+      render();
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t.hasAttribute('data-essay')) {
+      var n = t.getAttribute('data-essay'), w = words(t.value);
+      S.essay[n] = t.value; save();
+      var c = document.getElementById('count-' + n);
+      c.textContent = w + ' / 15 words'; c.className = 'count' + (w >= 15 ? ' met' : '');
+      document.getElementById('essay-met').textContent = ESSAY.filter(function (x) { return words(S.essay[x.n] || '') >= 15; }).length;
+    } else if (t.hasAttribute('data-code')) {
+      S.code[t.getAttribute('data-code')] = t.value; save();
+    }
+  });
+
+  document.addEventListener('keydown', function (e) {
+    if (view.test !== 't1' || /^(TEXTAREA|INPUT|SELECT)$/.test(e.target.tagName)) return;
+    var run = getRun(view.bucket, view.filter);
+    if (run.summary) return;
+    if (e.key === 'ArrowRight') { run.pos = Math.min(run.pos + 1, run.order.length - 1); save(); render(); }
+    else if (e.key === 'ArrowLeft') { run.pos = Math.max(run.pos - 1, 0); save(); render(); }
+  });
+
+  render();
+})();
+</script>
+
+</body></html>
